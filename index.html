@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Climate Dilemma — Official Rulebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F3EC;
+    --paper-raised:#FFFFFF;
+    --ink:#1F2A24;
+    --ink-soft:#4B5750;
+    --line:#DEDACD;
+    --coop:#2F6F4E;
+    --coop-bg:#E7F1EA;
+    --self:#A6572A;
+    --self-bg:#F5E9DE;
+    --neutral:#3E5C76;
+    --neutral-bg:#E7EDF3;
+    --danger:#9C2B2B;
+    --danger-bg:#F5E3E1;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.55;
+    font-size:16px;
+  }
+  h1,h2,h3{
+    font-family:'Source Serif 4',serif;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ---- Pollution track header ---- */
+  .track-header{
+    position:sticky; top:0; z-index:50;
+    background:var(--ink);
+    padding:10px 16px 8px;
+  }
+  .track-row{display:flex; align-items:center; gap:10px; max-width:1100px; margin:0 auto;}
+  .track-label{color:#DCE7DE; font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-family:'IBM Plex Mono',monospace; white-space:nowrap;}
+  .track-bar{flex:1; height:8px; border-radius:5px; background:#33403A; position:relative; overflow:hidden;}
+  .track-fill{position:absolute; left:0; top:0; bottom:0; width:35%; background:linear-gradient(90deg,#2F6F4E,#C9A227,#9C2B2B); border-radius:5px;}
+  .track-ticks{display:flex; justify-content:space-between; max-width:1100px; margin:2px auto 0; font-size:9px; color:#8A9990; font-family:'IBM Plex Mono',monospace;}
+
+  /* ---- Top bar / nav ---- */
+  .topbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:0 16px 14px;
+  }
+  .topbar-inner{max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px;}
+  .brand{display:flex; flex-direction:column; gap:2px;}
+  .brand .eyebrow{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#9DB6A5;}
+  .brand h1{margin:2px 0 0; font-size:clamp(26px,4vw,38px); color:#fff;}
+  .brand .tagline{color:#C7D6CC; font-style:italic; font-size:14px;}
+  .menu-toggle{
+    display:none;
+    background:#2F6F4E; color:#fff; border:none; padding:8px 14px; border-radius:6px;
+    font-family:'IBM Plex Mono',monospace; font-size:12px; cursor:pointer;
+  }
+
+  .layout{max-width:1100px; margin:0 auto; display:flex; gap:32px; padding:28px 16px 80px; align-items:flex-start;}
+
+  /* ---- Sidebar TOC ---- */
+  nav.toc{
+    position:sticky; top:70px;
+    width:230px; flex-shrink:0;
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px;
+    max-height:calc(100vh - 100px);
+    overflow-y:auto;
+  }
+  nav.toc .toc-title{font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-soft); margin-bottom:10px;}
+  nav.toc a{
+    display:block; color:var(--ink); text-decoration:none; font-size:13.5px;
+    padding:6px 0; border-bottom:1px dashed var(--line);
+  }
+  nav.toc a:hover{color:var(--coop);}
+
+  main{flex:1; min-width:0;}
+
+  .section{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:26px clamp(16px,4vw,36px);
+    margin-bottom:22px;
+    scroll-margin-top:80px;
+  }
+  .section h2{
+    font-size:clamp(20px,2.6vw,26px);
+    margin:0 0 14px;
+    padding-bottom:10px;
+    border-bottom:2px solid var(--coop);
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .section h2 .num{font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--coop); border:1px solid var(--coop); border-radius:5px; padding:1px 7px;}
+  .section h3{font-size:17px; margin:22px 0 10px;}
+  .section p{color:var(--ink-soft); margin:0 0 12px;}
+
+  .callout{
+    background:var(--coop-bg); border-left:4px solid var(--coop);
+    border-radius:6px; padding:12px 16px; font-weight:600; color:#1E4432;
+    margin:14px 0;
+  }
+  .callout.danger{background:var(--danger-bg); border-color:var(--danger); color:#6E1F1F;}
+
+  ul.rules, ol.rules{margin:0 0 12px; padding-left:20px; color:var(--ink-soft);}
+  ul.rules li, ol.rules li{margin-bottom:6px;}
+
+  table{width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:14px;}
+  caption{text-align:left; font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); margin-bottom:6px;}
+  thead th{
+    background:#EEF3EC; text-align:left; padding:9px 10px; font-size:12.5px;
+    color:var(--ink); border-bottom:2px solid var(--line); white-space:nowrap;
+  }
+  tbody td{padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink-soft);}
+  tbody tr:nth-child(even) td{background:#FBFAF6;}
+  .num-cell{font-family:'IBM Plex Mono',monospace; color:var(--ink); font-weight:600; white-space:nowrap;}
+
+  /* faction-tagged tables */
+  table.coop thead th{background:var(--coop-bg); color:#1E4432;}
+  table.self thead th{background:var(--self-bg); color:#6E3717;}
+  table.neutral thead th{background:var(--neutral-bg); color:#233A50;}
+  table.danger thead th{background:var(--danger-bg); color:#6E1F1F;}
+
+  .country-card{
+    border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:16px 0;
+    border-left:5px solid var(--coop);
+  }
+  .country-card h3{margin:0 0 8px; font-size:18px; display:flex; gap:8px; align-items:center;}
+  .country-card .role{font-size:12px; font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em;}
+  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:10px 0;}
+  .stat-box{background:#F9F7F1; border:1px solid var(--line); border-radius:8px; padding:8px 10px;}
+  .stat-box .k{font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em;}
+  .stat-box .v{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:15px;}
+
+  .badge{display:inline-block; font-size:11px; font-family:'IBM Plex Mono',monospace; padding:2px 8px; border-radius:20px; margin-left:6px;}
+  .badge.dev{background:var(--self-bg); color:#6E3717;}
+  .badge.developing{background:var(--coop-bg); color:#1E4432;}
+  .badge.neutral{background:var(--neutral-bg); color:#233A50;}
+
+  footer{
+    text-align:center; color:var(--ink-soft); font-size:13px; padding:30px 16px 50px;
+  }
+  footer .line{width:60px; height:2px; background:var(--coop); margin:0 auto 14px;}
+
+  @media (max-width:820px){
+    .layout{flex-direction:column;}
+    nav.toc{
+      position:fixed; top:0; left:0; right:0; bottom:0; width:auto; height:100%;
+      border-radius:0; z-index:100; display:none; max-height:none;
+      background:var(--paper);
+    }
+    nav.toc.open{display:block;}
+    .menu-toggle{display:inline-block;}
+    .toc-close{display:block; text-align:right; font-family:'IBM Plex Mono',monospace; background:none; border:none; font-size:13px; color:var(--ink-soft); margin-bottom:10px; cursor:pointer;}
+  }
+</style>
+</head>
+<body>
+
+<div class="track-header">
+  <div class="track-row">
+    <span class="track-label">Pollution Track</span>
+    <div class="track-bar"><div class="track-fill"></div></div>
+    <span class="track-label">0 → 20</span>
+  </div>
+  <div class="track-ticks"><span>0</span><span>5</span><span>10</span><span>14</span><span>17</span><span>19</span><span>20 = Collapse</span></div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="eyebrow">GGC 2026 · Korea × Laos Collaborative Project</span>
+      <h1>🌍 Climate Dilemma</h1>
+      <span class="tagline">Can you save the planet? — Official Rulebook</span>
+    </div>
+    <button class="menu-toggle" onclick="document.querySelector('.toc').classList.add('open')">☰ Contents</button>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc">
+    <button class="toc-close" onclick="document.querySelector('.toc').classList.remove('open')">Close ✕</button>
+    <div class="toc-title">Contents</div>
+    <a href="#intro">1. Introduction</a>
+    <a href="#components">2. Components</a>
+    <a href="#countries">3. Countries</a>
+    <a href="#howtoplay">4. How to Play</a>
+    <a href="#cards">5. Card Details</a>
+    <a href="#events">6. Event Cards</a>
+    <a href="#disasters">7. Disaster Cards</a>
+    <a href="#scoring">8. Scoring &amp; Victory</a>
+    <a href="#strategy">9. Strategy Guide</a>
+    <a href="#education">10. Educational Context</a>
+  </nav>
+
+  <main>
+
+    <div class="section" id="overview">
+      <table>
+        <tr><td class="num-cell">Players</td><td>4 – 6</td><td class="num-cell">Play Time</td><td>30 – 45 min</td></tr>
+        <tr><td class="num-cell">Recommended Age</td><td>14+</td><td class="num-cell">Language</td><td>English / ລາວ</td></tr>
+      </table>
+    </div>
+
+    <section class="section" id="intro">
+      <h2><span class="num">01</span>Introduction</h2>
+      <p>It is 2035. The Earth's average temperature has risen by 1.8°C. Delegates from every nation have gathered for one final round of climate negotiations.</p>
+      <p>Every country must protect its own national interests while keeping the planet's total pollution level below a critical threshold.</p>
+      <p>If nations fail to cooperate, everyone loses. If a nation pursues only its own interest, it cannot win alone.</p>
+      <div class="callout">Core Message: Climate change cannot be solved alone. Only when developed and developing nations sit at the same table and cooperate can the planet be saved.</div>
+    </section>
+
+    <section class="section" id="components">
+      <h2><span class="num">02</span>Components</h2>
+      <table>
+        <thead><tr><th>Card Type</th><th>Qty</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Country Cards</td><td class="num-cell">6</td><td>Role card for each player's country</td></tr>
+          <tr><td>Action Cards</td><td class="num-cell">45</td><td>15 each of Cooperation, Self-Interest, and Neutral cards</td></tr>
+          <tr><td>Event Cards</td><td class="num-cell">32</td><td>Situation cards revealed each round</td></tr>
+          <tr><td>Disaster Cards</td><td class="num-cell">30</td><td>Randomly triggered when pollution reaches set thresholds</td></tr>
+          <tr><td>Technology Cards</td><td class="num-cell">8</td><td>3 fixed to each developed nation, 1 fixed to each neutral nation</td></tr>
+          <tr><td>Special Cards</td><td class="num-cell">10</td><td>Developing-nation exclusive; 2 drawn at random</td></tr>
+          <tr><td>Score Board</td><td class="num-cell">1</td><td>Tracks economy, cooperation, and pollution</td></tr>
+          <tr><td>Pollution Track Marker</td><td class="num-cell">1</td><td>Displays the global pollution level</td></tr>
+          <tr><td>National Resource Tokens</td><td class="num-cell">6 sets</td><td>Used to track economy and technology values</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="countries">
+      <h2><span class="num">03</span>Countries</h2>
+      <p>Each player takes on the role of one of six countries.</p>
+
+      <div class="country-card" style="border-left-color:var(--self);">
+        <h3>🇺🇸 Nordia <span class="badge dev">Developed A</span></h3>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="k">Economy</div><div class="v">10</div></div>
+          <div class="stat-box"><div class="k">Technology</div><div class="v">3 cards</div></div>
+          <div class="stat-box"><div class="k">Pollution (start)</div><div class="v">3</div></div>
+          <div class="stat-box"><div class="k">Pollution Penalty</div><div class="v">×2</div></div>
+        </div>
+        <ul class="rules">
+          <li><b>Special Ability:</b> Draws 1 additional Technology Card every round</li>
+          <li><b>Core Dilemma:</b> Technology Monopoly (Economy +3, Pollution +2) vs. Technology Sharing (Economy -1, Pollution -2, Cooperation +2)</li>
+          <li><b>Strategy:</b> Monopolize early, then pivot to a Green New Deal late-game to reverse pollution</li>
+        </ul>
+      </div>
+
+      <div class="country-card" style="border-left-color:var(--self);">
+        <h3>🇰🇷 Hansung <span class="badge dev">Developed B</span></h3>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="k">Economy</div><div class="v">8</div></div>
+          <div class="stat-box"><div class="k">Technology</div><div class="v">3 cards</div></div>
+          <div class="stat-box"><div class="k">Pollution (start)</div><div class="v">2</div></div>
+          <div class="stat-box"><div class="k">Pollution Penalty</div><div class="v">×2</div></div>
+        </div>
+        <ul class="rules">
+          <li><b>Special Ability:</b> Gains +1 bonus whenever a Cooperation Card is used</li>
+          <li><b>Core Dilemma:</b> Supporting Developing Nations (Economy -2, Cooperation +3) vs. Focusing on Domestic Economy</li>
+          <li><b>Strategy:</b> Focus on cooperation from the start; declare carbon neutrality to keep pollution in check</li>
+        </ul>
+      </div>
+
+      <div class="country-card" style="border-left-color:var(--coop);">
+        <h3>🇱🇦 Mekonia <span class="badge developing">Developing A</span></h3>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="k">Economy</div><div class="v">3</div></div>
+          <div class="stat-box"><div class="k">Technology (start)</div><div class="v">0</div></div>
+          <div class="stat-box"><div class="k">Pollution (start)</div><div class="v">1</div></div>
+          <div class="stat-box"><div class="k">Pollution Penalty</div><div class="v">×1</div></div>
+        </div>
+        <ul class="rules">
+          <li><b>Special Ability:</b> Effects doubled (×2) when receiving a technology transfer</li>
+          <li><b>Core Dilemma:</b> Rapid Growth (accepting pollution) vs. the Green Path (slower but safer)</li>
+          <li><b>Strategy:</b> Negotiate technology from developed nations, appeal to climate justice, and build solidarity with other developing nations</li>
+        </ul>
+      </div>
+
+      <div class="country-card" style="border-left-color:var(--coop);">
+        <h3>🌍 Savana <span class="badge developing">Developing B</span></h3>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="k">Economy</div><div class="v">2</div></div>
+          <div class="stat-box"><div class="k">Technology (start)</div><div class="v">0</div></div>
+          <div class="stat-box"><div class="k">Pollution (start)</div><div class="v">1</div></div>
+          <div class="stat-box"><div class="k">Pollution Penalty</div><div class="v">×1</div></div>
+        </div>
+        <ul class="rules">
+          <li><b>Special Ability:</b> Pollution -1 when holding 2 Resource Cards</li>
+          <li><b>Core Dilemma:</b> Accepting International Aid vs. the Path of Self-Reliance</li>
+          <li><b>Strategy:</b> Secure technology through resource diplomacy and pursue South-South cooperation with Mekonia</li>
+        </ul>
+      </div>
+
+      <div class="country-card" style="border-left-color:var(--neutral);">
+        <h3>🇨🇭 Alpinia <span class="badge neutral">Neutral A</span></h3>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="k">Economy</div><div class="v">6</div></div>
+          <div class="stat-box"><div class="k">Technology</div><div class="v">1 (random)</div></div>
+          <div class="stat-box"><div class="k">Pollution (start)</div><div class="v">0</div></div>
+          <div class="stat-box"><div class="k">Pollution Penalty</div><div class="v">&lt;5: ×1 / ≥5: ×1.5</div></div>
+        </div>
+        <ul class="rules">
+          <li><b>Special Ability:</b> Pollution -1 (additional) and Cooperation +3 on a successful mediation</li>
+          <li><b>Victory Condition:</b> 1st place in Economy OR 1st place in Cooperation Points</li>
+          <li><b>Strategy:</b> Check Event Cards in advance, choose the favorable side, and mediate to accumulate cooperation</li>
+        </ul>
+      </div>
+
+      <div class="country-card" style="border-left-color:var(--neutral);">
+        <h3>🌏 Portia <span class="badge neutral">Neutral B</span></h3>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="k">Economy</div><div class="v">7</div></div>
+          <div class="stat-box"><div class="k">Technology</div><div class="v">1 (random)</div></div>
+          <div class="stat-box"><div class="k">Pollution (start)</div><div class="v">1</div></div>
+          <div class="stat-box"><div class="k">Pollution Penalty</div><div class="v">&lt;5: ×1 / ≥5: ×1.5</div></div>
+        </div>
+        <ul class="rules">
+          <li><b>Special Ability:</b> Automatically earns Economy +1 in commission fees whenever brokering any card trade</li>
+          <li><b>Victory Condition:</b> 1st place in Economy OR 3 or more brokered trades</li>
+          <li><b>Strategy:</b> Broker trades by watching both sides, and quietly aim for 1st place in economy</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="howtoplay">
+      <h2><span class="num">04</span>How to Play</h2>
+      <h3>4-1. Game Setup</h3>
+      <ol class="rules">
+        <li>Randomly deal 1 Country Card to each player.</li>
+        <li>Developed nations receive 3 Technology Cards; neutral nations receive 1 Technology Card (random).</li>
+        <li>Developing nations randomly draw 2 of the 10 Special Cards.</li>
+        <li>Deal Action Cards to all players (2 Cooperation, 2 Self-Interest, 1 Neutral).</li>
+        <li>Mark each country's starting resources on the score board and set the pollution track to 0.</li>
+        <li>Prepare the Event Card deck and Disaster Card deck separately.</li>
+      </ol>
+
+      <h3>4-2. Round Sequence</h3>
+      <div class="callout">The game is played over 5 rounds. Each round consists of the 4 phases below.</div>
+      <table>
+        <thead><tr><th>Phase</th><th>Description</th><th>Time</th></tr></thead>
+        <tbody>
+          <tr><td>① Reveal Event Card</td><td>Reveal 1 Event Card from the top of the deck (neutral nations check first)</td><td class="num-cell">30 sec</td></tr>
+          <tr><td>② National Negotiation</td><td>Each country, in clockwise order, names 1 country and proposes negotiation/trade (30 sec per player)</td><td class="num-cell">~3 min</td></tr>
+          <tr><td>③ Card Selection</td><td>All players simultaneously select 1 card each</td><td class="num-cell">1 min</td></tr>
+          <tr><td>④ Reveal &amp; Resolution</td><td>Cards revealed together; effects applied, scores calculated, pollution track updated</td><td class="num-cell">–</td></tr>
+        </tbody>
+      </table>
+
+      <h3>4-3. Negotiation Rules</h3>
+      <ul class="rules">
+        <li>On your turn, you may name one country and propose negotiation or a card trade.</li>
+        <li>The named country may Accept / Decline / Conditionally Accept.</li>
+        <li>Speaking out of turn is not allowed.</li>
+        <li>Traded cards are exchanged immediately.</li>
+        <li>Promises made during negotiation are not legally binding — betrayal is possible (just like real international negotiations!).</li>
+        <li>Secret negotiations (whispering) are not allowed.</li>
+      </ul>
+
+      <h3>4-4. Technology Transfer Rules</h3>
+      <ul class="rules">
+        <li>Developed and neutral nations may transfer a Technology Card they hold to another country during negotiation time.</li>
+        <li>Conditions may be attached to a technology transfer (e.g., "I'll give you this technology if you give up your Cooperation Card this round").</li>
+        <li>Only one technology transfer is allowed per round.</li>
+        <li>Neutral nations may use their Technology Cards on developed nations, developing nations, or themselves.</li>
+        <li>If used on themselves, only half the effect applies.</li>
+        <li>Developing nations receive amplified effects from technology transfers (Mekonia ×2, Savana ×1.5).</li>
+      </ul>
+    </section>
+
+    <section class="section" id="cards">
+      <h2><span class="num">05</span>Card Details</h2>
+      <p>One Action Card is submitted each round. At the start, players receive 2 Cooperation, 2 Self-Interest, and 1 Neutral card, then draw one additional card each round.</p>
+
+      <h3>🤝 Cooperation Cards (15) — Key Cards</h3>
+      <table class="coop">
+        <thead><tr><th>Card Name</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Technology Sharing</td><td>Developing nation Technology +2, my Pollution -1</td></tr>
+          <tr><td>Joint Reduction Pledge</td><td>All signing countries: Pollution -1</td></tr>
+          <tr><td>Emergency Aid</td><td>Developing nation Economy +3, my Economy -2, Cooperation +2</td></tr>
+          <tr><td>Water Resources Agreement</td><td>Global Pollution -2, signing countries Economy -1</td></tr>
+          <tr><td>Climate Fund Established</td><td>Economy -2 (investment); after 3 rounds, global Pollution -4</td></tr>
+          <tr><td>Carbon Neutrality Declaration</td><td>My Pollution -3, Economy -2</td></tr>
+          <tr><td>Agricultural Technology Transfer</td><td>Developing nation Technology +3, Cooperation +2</td></tr>
+          <tr><td>Multilateral Negotiation Proposal</td><td>Global Cooperation +2 when mediated by a neutral nation</td></tr>
+        </tbody>
+      </table>
+
+      <h3>💰 Self-Interest Cards (15) — Key Cards</h3>
+      <table class="self">
+        <thead><tr><th>Card Name</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Technology Patent Monopoly</td><td>Economy +3, Pollution +2</td></tr>
+          <tr><td>Fossil Fuel Expansion</td><td>Economy +4, Pollution +3</td></tr>
+          <tr><td>Trade Barrier</td><td>Economy +2, other country's Economy -1</td></tr>
+          <tr><td>Withdraw from Agreement</td><td>Economy +2, Cooperation -2</td></tr>
+          <tr><td>National Priority Declaration</td><td>Nullifies Cooperation Card effects this round</td></tr>
+          <tr><td>Carbon Emission Exemption</td><td>Exempt from pollution penalty this round</td></tr>
+          <tr><td>Secret Deal</td><td>Enables a secret trade with one specific country</td></tr>
+          <tr><td>Lobbying Card</td><td>Changes an Event Card's effect in your favor</td></tr>
+        </tbody>
+      </table>
+
+      <h3>⚖️ Neutral Cards (15) — Key Cards</h3>
+      <table class="neutral">
+        <thead><tr><th>Card Name</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Wait and See</td><td>Pass this round; draw +1 next round</td></tr>
+          <tr><td>Mediation Proposal</td><td>Pollution -1 for each of two conflicting countries</td></tr>
+          <tr><td>Public Pressure</td><td>Pollution +1 for any country using a Self-Interest Card</td></tr>
+          <tr><td>Closed Ballot</td><td>Action Cards revealed simultaneously this round</td></tr>
+          <tr><td>Emergency Mediation</td><td>Global Pollution -1, my Economy -1</td></tr>
+          <tr><td>Observer Deployment</td><td>Pollution level revealed exactly; cannot be manipulated</td></tr>
+          <tr><td>Declaration of Independence</td><td>Immune to all card effects this round</td></tr>
+          <tr><td>Disclosure</td><td>Reveal 1 card from another player</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Technology Cards (8)</h3>
+      <p>Developed nations hold 3 each; neutral nations hold 1 each (random), fixed at the start. If a developing nation declares Technology Independence, it draws 1 random card from this deck.</p>
+      <table>
+        <thead><tr><th>Card Name</th><th>Effect on Transfer</th><th>Benefit to the Giver</th></tr></thead>
+        <tbody>
+          <tr><td>Smart Irrigation System</td><td>Pollution -2, Economy +1</td><td>Pollution -2, Cooperation +2</td></tr>
+          <tr><td>AI Agriculture Platform</td><td>Technology +3, Economy +1</td><td>Pollution -2, Cooperation +2</td></tr>
+          <tr><td>Renewable Energy Blueprint</td><td>Pollution -3</td><td>Pollution -1, Cooperation +3</td></tr>
+          <tr><td>Water Purification Technology</td><td>Pollution -2, Economy +1</td><td>Cooperation +2</td></tr>
+          <tr><td>Eco-Friendly Pesticide Technology</td><td>Technology +2, Pollution -1</td><td>Pollution -1, Cooperation +2</td></tr>
+          <tr><td>Climate Prediction System</td><td>Preview 1 Disaster Card in advance</td><td>Cooperation +3</td></tr>
+          <tr><td>Carbon Capture Technology</td><td>Global Pollution -2</td><td>Cooperation +3, Economy +1</td></tr>
+          <tr><td>Trade Logistics Technology</td><td>Economy +2, Technology +1</td><td>Economy +2</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Special Cards (10) — Developing Nations Only</h3>
+      <p>Held only by developing nations. At the start of the game, 2 of the 10 cards are drawn at random.</p>
+      <table class="coop">
+        <thead><tr><th>Card Name</th><th>Effect</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Developing Status Declaration</td><td>Ignore Pollution +3, Economy +3</td><td>Cannot be blocked by developed nations</td></tr>
+          <tr><td>Climate Justice Appeal</td><td>Pollution +2 penalty if a developed nation refuses technology</td><td>Rises to +3 with neutral nation support</td></tr>
+          <tr><td>South-South Cooperation Declaration</td><td>Both developing nations: Economy +2, Pollution -2, disaster damage halved</td><td>Triggers only when used by both developing nations at once</td></tr>
+          <tr><td>Resource Diplomacy</td><td>Can demand a Technology Card in exchange for a Resource Card</td><td>If refused, my Economy +2</td></tr>
+          <tr><td>International Public Opinion Mobilization</td><td>Self-Interest users: Pollution +1; Cooperation users: Cooperation +1</td><td>Forces all actions to be revealed</td></tr>
+          <tr><td>Emergency Aid Request</td><td>Responding countries: Cooperation +2, my Economy +2 / Refuse: Cooperation -1</td><td>–</td></tr>
+          <tr><td>Technology Independence Declaration</td><td>Draw 1 random card from the Technology deck (half effect)</td><td>Costs Pollution +1</td></tr>
+          <tr><td>Environmental Damages Claim</td><td>Demand compensation from the top-polluting developed nation</td><td>Accept: dev. nation -2, me +3 / Refuse: Cooperation -3</td></tr>
+          <tr><td>Adaptive Technology Development</td><td>Pollution -2, next round Economy +1</td><td>Combinable with a technology transfer</td></tr>
+          <tr><td>Climate Alliance Formation</td><td>Name a neutral nation; if accepted, Cooperation +3, disaster damage shared</td><td>Lasts until the end of the game</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="events">
+      <h2><span class="num">06</span>Event Cards (32)</h2>
+      <p>One card is revealed at random each round. In Round 5, one of the fixed Special Event Cards always appears.</p>
+
+      <h3>🌊 Environment &amp; Resources (10)</h3>
+      <table>
+        <thead><tr><th>Card Name</th><th>Situation</th><th>Key Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Mekong Water-Level Crisis</td><td>Upstream dam construction drains downstream irrigation water</td><td>Sign: Pollution -2, Economy -1 / Refuse: developing nations Pollution +3</td></tr>
+          <tr><td>Severe Drought</td><td>Agricultural collapse threatens 3 Southeast Asian nations</td><td>Aid: developing nations Economy +3, developed -2 / Refuse: developing Pollution +3</td></tr>
+          <tr><td>Sea-Level Rise Warning</td><td>Island and coastal nations threatened by flooding</td><td>Full agreement: Pollution -4 / Failure: a Disaster Card triggers immediately</td></tr>
+          <tr><td>Groundwater Depletion</td><td>Rural groundwater in Laos nearing depletion</td><td>Support: Cooperation +3 / Inaction: Mekonia Pollution +4</td></tr>
+          <tr><td>Wildfire Spread</td><td>Large-scale wildfires cause a surge in carbon</td><td>Global Pollution +2 (unavoidable); -2 with response fund</td></tr>
+          <tr><td>Flood Disaster Declaration</td><td>Major flooding wipes out food production</td><td>Join relief: Cooperation +2 / Non-participation: Cooperation -1</td></tr>
+          <tr><td>Accelerated Glacier Collapse</td><td>Global pollution track +3 immediately</td><td>Only +2 applies with emergency agreement</td></tr>
+          <tr><td>Water Pollution Incident</td><td>Factory wastewater pollutes a river</td><td>Responsible nation Pollution +3; affected may demand compensation</td></tr>
+          <tr><td>Soil Contamination Spread</td><td>Excessive pesticide use devastates farmland</td><td>Adopt eco-friendly: Pollution -2 / No adoption: Economy -1</td></tr>
+          <tr><td>Climate Refugee Crisis</td><td>1 million climate refugees from developing nations</td><td>Accept: Cooperation +3, Economy -2 / Refuse: Cooperation -2</td></tr>
+        </tbody>
+      </table>
+
+      <h3>🏭 Economy &amp; Technology (10)</h3>
+      <table>
+        <thead><tr><th>Card Name</th><th>Situation</th><th>Key Effect</th></tr></thead>
+        <tbody>
+          <tr><td>AI Agriculture Patent</td><td>A developed nation succeeds in developing smart-farm AI</td><td>Share: developing Technology +3, Pollution -2 / Monopolize: Economy +4, Pollution +2</td></tr>
+          <tr><td>Carbon Tax Agreement</td><td>UN proposes introducing a carbon tax</td><td>4+ signatories: global Pollution -4 / 3 or fewer: signatories' Economy -2</td></tr>
+          <tr><td>Fossil Fuel Subsidies</td><td>Some nations maintain fossil-fuel subsidies</td><td>That nation: Economy +3, Pollution +4 / Sanctioned: additional Economy -2</td></tr>
+          <tr><td>Semiconductor Export Controls</td><td>Developed nations restrict core technology exports</td><td>Developed: Economy +2 / Developing: Technology -2, Cooperation -2</td></tr>
+          <tr><td>Green Energy Investment</td><td>Joint investment in renewable energy is proposed</td><td>Participate: Economy -2; after 2 rounds, Pollution -3, Economy +3</td></tr>
+          <tr><td>Food Export Ban</td><td>A nation halts exports due to a domestic food crisis</td><td>Declaring nation: Economy +2 / Import-dependent: Economy -3</td></tr>
+          <tr><td>Tech Espionage Allegations</td><td>A nation is accused of stealing technology</td><td>Accusing nation: Cooperation -1 / Failed defense: Technology -2</td></tr>
+          <tr><td>Digital Agriculture Platform</td><td>A joint agricultural data platform is built</td><td>Participants: Technology +2, Cooperation +1 / Non-participants: Technology -1</td></tr>
+          <tr><td>Raw Material Price Surge</td><td>Rare resource prices triple</td><td>Holding nations: Economy +4 / Non-holding: Economy -2</td></tr>
+          <tr><td>Trade Agreement Renegotiation</td><td>An existing agreement is scrapped and renegotiated</td><td>Success: both +2 / Breakdown: both -2, Cooperation -1</td></tr>
+        </tbody>
+      </table>
+
+      <h3>🏛️ Diplomacy &amp; Negotiation (9)</h3>
+      <table>
+        <thead><tr><th>Card Name</th><th>Key Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Emergency Climate Summit</td><td>Agreement: Pollution -5 / Breakdown: Pollution +2, Cooperation -2</td></tr>
+          <tr><td>Developing-Nation Debt Relief</td><td>Agree: Cooperation +3, developed -3 / Refuse: developing -2, Cooperation -1</td></tr>
+          <tr><td>Declaration to Withdraw from Climate Accord</td><td>Withdrawing nation: Economy +3, Pollution +3, global Cooperation -2</td></tr>
+          <tr><td>Neutral-Nation Mediation Request</td><td>Success: both sides Pollution -2 / Failure: conflicting nations Cooperation -2</td></tr>
+          <tr><td>Public Pressure</td><td>That nation Cooperation -2 / reduced to -1 with an immediate improvement pledge</td></tr>
+          <tr><td>Climate Justice Movement</td><td>Accept: Cooperation +3, Economy -2 / Refuse: developing solidarity Cooperation +2</td></tr>
+          <tr><td>Secret Deal Exposed</td><td>Involved nations Cooperation -3, neutral nations Cooperation +1</td></tr>
+          <tr><td>Emerging Nation Joins G20</td><td>Accept: developing Economy +3, Cooperation +1 / Refuse: Cooperation -2</td></tr>
+          <tr><td>Paris Agreement Review</td><td>Raise ambition: Pollution -5, Economy -2 / Lower: Pollution +3</td></tr>
+        </tbody>
+      </table>
+
+      <h3>🌟 Special Event Cards (3)</h3>
+      <div class="callout danger">Triggered automatically when the pollution track reaches a set level, or fixed to appear in a specific round.</div>
+      <table class="danger">
+        <thead><tr><th>Card Name</th><th>Trigger</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>The 1.5°C Red Line</td><td>Pollution reaches 13+</td><td>All must submit a reduction card / Refuse: Pollution +4, Cooperation -3 / All submit: Pollution -6</td></tr>
+          <tr><td>UN Emergency Vote</td><td>Fixed to Round 3</td><td>4+ in favor: developed must share technology / Majority opposed: developing Pollution +3</td></tr>
+          <tr><td>Climate Tipping Point</td><td>Pollution reaches 17+</td><td>Pollution +5 immediately / Offset if all submit a Cooperation Card</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="disasters">
+      <h2><span class="num">07</span>Disaster Cards (30)</h2>
+      <p>Every time the pollution track reaches a certain level, 1 card is drawn at random from the Disaster deck. You never know which tier will appear — even at low pollution, a large-scale disaster can strike!</p>
+      <table>
+        <thead><tr><th>Pollution Level</th><th>Trigger</th></tr></thead>
+        <tbody>
+          <tr><td>Reaches 5</td><td>Draw 1 random Disaster Card</td></tr>
+          <tr><td>Reaches 10</td><td>Draw 1 random Disaster Card</td></tr>
+          <tr><td>Reaches 14</td><td>Draw 1 random Disaster Card</td></tr>
+          <tr><td>Reaches 17</td><td>Draw 1 random Disaster Card</td></tr>
+          <tr><td>Reaches 19</td><td>Draw 1 random Disaster Card</td></tr>
+          <tr><td>Reaches 20</td><td><b>All players lose immediately</b></td></tr>
+        </tbody>
+      </table>
+      <div class="callout">Drawn cards are removed from the deck. The same disaster never occurs twice.</div>
+
+      <h3>🟡 Minor Disasters (10) — Unblockable, Triggers Immediately</h3>
+      <table>
+        <thead><tr><th>Card Name</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Extreme Heat</td><td>Global Pollution +1, agricultural nations Economy -1</td></tr>
+          <tr><td>Localized Heavy Rain</td><td>Developing nations Economy -2, draw -1 this round</td></tr>
+          <tr><td>Yellow Dust Storm</td><td>No Technology Cards may be used for 1 round</td></tr>
+          <tr><td>Small Wildfire</td><td>Pollution +2, forested nations Economy -1</td></tr>
+          <tr><td>Ocean Acidification</td><td>Global Economy -1, coastal nations an additional -1</td></tr>
+          <tr><td>Early Frost</td><td>Agricultural nations Economy -2, discard 1 food-related card</td></tr>
+          <tr><td>Urban Heat Island</td><td>Developed nations Pollution +2, Economy -1</td></tr>
+          <tr><td>Water Supply Contamination</td><td>Developing nations Pollution +2, Technology -1</td></tr>
+          <tr><td>Power Grid Instability</td><td>All Technology Card effects halved for 1 round</td></tr>
+          <tr><td>Ecosystem Disruption</td><td>Global Pollution +1, draw -1 next round</td></tr>
+        </tbody>
+      </table>
+
+      <h3>🟠 Moderate Disasters (12) — Partially Blockable</h3>
+      <div class="callout">🛡️ marked cards: successfully defended if every player submits 1 Cooperation Card.</div>
+      <table>
+        <thead><tr><th>Card Name</th><th>Defense</th><th>Effect if Triggered</th><th>If Defended</th></tr></thead>
+        <tbody>
+          <tr><td>Major Drought</td><td>🛡️</td><td>Developing Economy -3, Pollution +2</td><td>Only Economy -1</td></tr>
+          <tr><td>River Flooding</td><td>❌</td><td>Developing Economy -3, developed Cooperation -2</td><td>–</td></tr>
+          <tr><td>Tropical Storm</td><td>🛡️</td><td>Global Economy -2, Pollution +2</td><td>Only Pollution</td></tr>
+          <tr><td>Food Production Collapse</td><td>❌</td><td>Developing Economy -4, all food cards discarded</td><td>–</td></tr>
+          <tr><td>Epidemic Outbreak</td><td>🛡️</td><td>Global Economy -2, Cooperation -1</td><td>Only Economy -1</td></tr>
+          <tr><td>Land Desertification</td><td>❌</td><td>Developing Technology -2, Pollution +2</td><td>–</td></tr>
+          <tr><td>Rapid Sea-Level Rise</td><td>🛡️</td><td>Neutral Economy -3, Pollution +2</td><td>Only Pollution</td></tr>
+          <tr><td>Industrial Explosion</td><td>❌</td><td>Developed Pollution +4, Economy -2</td><td>–</td></tr>
+          <tr><td>Great Famine</td><td>🛡️</td><td>Developing Economy -4, Cooperation -2</td><td>Only Economy -2</td></tr>
+          <tr><td>Glacier Collapse</td><td>❌</td><td>Global Pollution +3</td><td>–</td></tr>
+          <tr><td>Biodiversity Collapse</td><td>🛡️</td><td>Global Technology -1, Pollution +2</td><td>Only Pollution</td></tr>
+          <tr><td>Urban Flooding</td><td>❌</td><td>Developed Economy -3, developing Pollution +2</td><td>–</td></tr>
+        </tbody>
+      </table>
+
+      <h3>🔴 Major Disasters (8) — Blockable Only if Everyone Cooperates</h3>
+      <p>If even a single player fails to submit a Cooperation Card, the defense fails and the full effect applies.</p>
+      <table class="danger">
+        <thead><tr><th>Card Name</th><th>Effect if Triggered</th><th>If Defended</th></tr></thead>
+        <tbody>
+          <tr><td>Climate Breakdown</td><td>Global Pollution +5, Self-Interest Cards banned 1 round</td><td>Only Pollution +2</td></tr>
+          <tr><td>Global Food Crisis</td><td>Global Economy -4, developing an additional -2</td><td>Only global Economy -2</td></tr>
+          <tr><td>Nuclear Plant Accident</td><td>Pollution +6, affected nation Economy -5</td><td>Only Pollution +3</td></tr>
+          <tr><td>Mass Refugee Crisis</td><td>Global Cooperation -3, developing Economy -4</td><td>Only Cooperation -1</td></tr>
+          <tr><td>Total Ecosystem Collapse</td><td>Global Technology -3, Pollution +4</td><td>Only Technology -1</td></tr>
+          <tr><td>Polar Ice Melt</td><td>Global Pollution +4, coastal Economy -4</td><td>Only Pollution +2</td></tr>
+          <tr><td>Super Typhoon</td><td>Developing Economy -5, Pollution +3, Cooperation -2</td><td>Only Economy -2, Pollution +1</td></tr>
+          <tr><td>Planetary Tipping Point Breached</td><td>Global Pollution +7; failed defense = all lose immediately</td><td>Only Pollution +3</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="scoring">
+      <h2><span class="num">08</span>Scoring &amp; Victory Conditions</h2>
+      <h3>8-1. Final Score Formula</h3>
+      <div class="callout">Final Score = Economy 💰 + Cooperation 🤝 − Pollution Penalty 🌡️</div>
+      <table>
+        <thead><tr><th>Country Type</th><th>Pollution Penalty</th><th>Special Clause</th></tr></thead>
+        <tbody>
+          <tr><td>Developed (Nordia, Hansung)</td><td>Pollution × 2</td><td>Penalty reduced by 1 if sharing technology</td></tr>
+          <tr><td>Developing (Mekonia, Savana)</td><td>Pollution × 1</td><td>×1.5 if growth achieved without developed support</td></tr>
+          <tr><td>Neutral (Alpinia, Portia)</td><td>&lt;5: ×1 / ≥5: ×1.5</td><td>Penalty reduced on successful mediation</td></tr>
+        </tbody>
+      </table>
+
+      <h3>8-2. Victory Conditions</h3>
+      <ul class="rules">
+        <li>As long as no joint-defeat condition has occurred, the player with the highest final score wins.</li>
+        <li>A player with 0 Cooperation Points cannot achieve individual victory.</li>
+      </ul>
+      <table class="neutral">
+        <thead><tr><th>Country</th><th>Victory Condition</th></tr></thead>
+        <tbody>
+          <tr><td>Alpinia (Switzerland)</td><td>1st place in Economy OR 1st place in Cooperation Points</td></tr>
+          <tr><td>Portia (Singapore)</td><td>1st place in Economy OR 3 or more brokered trades</td></tr>
+        </tbody>
+      </table>
+
+      <h3>8-3. Joint Defeat Condition</h3>
+      <div class="callout danger">⚠️ If the pollution track reaches 20, all players lose immediately! If the planet is destroyed, no one can win.</div>
+      <ul class="rules">
+        <li>All players also lose immediately if the defense against "Planetary Tipping Point Breached" fails.</li>
+        <li>The joint-defeat condition takes absolute priority regardless of individual scores.</li>
+      </ul>
+
+      <h3>8-4. Neutral-Nation Penalties</h3>
+      <table>
+        <thead><tr><th>Situation</th><th>Penalty</th></tr></thead>
+        <tbody>
+          <tr><td>Remains neutral for 2 consecutive rounds</td><td>Economy -1</td></tr>
+          <tr><td>Zero mediations by the end of the game</td><td>Cooperation -2</td></tr>
+          <tr><td>Attempts to mediate the same country again after selling information</td><td>Mediation is voided</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="strategy">
+      <h2><span class="num">09</span>Strategy Guide</h2>
+      <table>
+        <thead><tr><th>Country</th><th>Difficulty</th><th>Core Strategy</th><th>Recommended For</th></tr></thead>
+        <tbody>
+          <tr><td>Nordia</td><td>⭐⭐⭐</td><td>Monopolize early → pivot to a Green New Deal late</td><td>Aggressive play</td></tr>
+          <tr><td>Hansung</td><td>⭐⭐</td><td>Cooperation-focused from the start; manage pollution</td><td>Cooperative play</td></tr>
+          <tr><td>Mekonia</td><td>⭐⭐⭐⭐</td><td>Combine technology negotiation with Special Cards for a comeback</td><td>Comeback players</td></tr>
+          <tr><td>Savana</td><td>⭐⭐⭐</td><td>Resource diplomacy + developing-nation solidarity</td><td>Alliance strategy</td></tr>
+          <tr><td>Alpinia</td><td>⭐⭐⭐</td><td>Leverage Event Card information + focus on mediation</td><td>Sharp, observant players</td></tr>
+          <tr><td>Portia</td><td>⭐⭐</td><td>Build economy steadily through trade brokering</td><td>First-time players</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Overall Tensions of the Game</h3>
+      <table>
+        <thead><tr><th>Tension</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Developed vs. Developing Nations</td><td>Technology-transfer negotiations — share it, or monopolize it?</td></tr>
+          <tr><td>Developing vs. Developing Nations</td><td>Cooperate, or compete?</td></tr>
+          <tr><td>Neutral Nations vs. Everyone</td><td>Which side to support, and how to maximize one's own gain?</td></tr>
+          <tr><td>Everyone vs. the Pollution Track</td><td>Without cooperation, everyone loses together</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="education">
+      <h2><span class="num">10</span>Educational Context</h2>
+      <p>This game reflects the structure of real international climate negotiations.</p>
+      <table class="coop">
+        <thead><tr><th>Game Element</th><th>Real-World Connection</th></tr></thead>
+        <tbody>
+          <tr><td>Differentiated pollution penalty (developed nations ×2)</td><td>Common But Differentiated Responsibilities (CBDR) — the Paris Agreement</td></tr>
+          <tr><td>Negotiation structure that allows betrayal</td><td>Real-world withdrawals, e.g. the Kyoto Protocol and the Paris Agreement</td></tr>
+          <tr><td>Technology-transfer mechanism</td><td>Developed nations' obligation to support developing-nation technology — the Rio Declaration, the Paris Agreement</td></tr>
+          <tr><td>Joint-defeat condition</td><td>The critical threshold of 2°C global warming — scientific warnings</td></tr>
+          <tr><td>Developing-nation Special Cards</td><td>Real-world diplomatic strategies: climate justice movement, South-South cooperation, G77 solidarity</td></tr>
+          <tr><td>Randomly triggered Disaster Cards</td><td>The unpredictability of real climate disasters</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <div class="line"></div>
+      GGC 2026 Project — Korea × Laos Collaborative Team<br>Sustainable Agriculture Initiative
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>
